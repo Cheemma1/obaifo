@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/shared/ui/primitives";
 
 /** Where people write about their data or the terms. Change this before launch. */
-export const LEGAL_CONTACT = "privacy@obaifo.example";
+export const LEGAL_CONTACT = "chidimmaokoloigwe.dev@gmail.com";
 export const LEGAL_UPDATED = "1 November 2026";
 
 export function ContactLink() {
