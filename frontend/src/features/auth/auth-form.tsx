@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { useErrorText } from "@/i18n/errors";
 import { useI18n, useLocaleRouter } from "@/i18n/provider";
 import { cn } from "@/shared/lib/cn";
+import { PasswordInput } from "@/shared/ui/password-input";
 import { Button, Field, Input, Notice } from "@/shared/ui/primitives";
 import type { Role } from "@/shared/types";
 import { useLogin, useRegister } from "./api";
@@ -41,7 +42,7 @@ export function LoginForm() {
       </Field>
       <div>
         <Field label={a.password}>
-          <Input name="password" type="password" autoComplete="current-password" required />
+          <PasswordInput name="password" autoComplete="current-password" required />
         </Field>
         <Link href="/forgot-password" className="link mt-2 inline-block text-sm font-semibold text-char">
           {a.login.forgot}
@@ -113,7 +114,7 @@ export function RegisterForm() {
         <Input name="email" type="email" autoComplete="email" required />
       </Field>
       <Field label={a.password} hint={a.register.passwordHint}>
-        <Input name="password" type="password" autoComplete="new-password" required minLength={8} />
+        <PasswordInput name="password" autoComplete="new-password" required minLength={8} />
       </Field>
       {register.isError && <Notice tone="error">{errorText(register.error)}</Notice>}
       <Button type="submit" arrow disabled={register.isPending} className="w-full">

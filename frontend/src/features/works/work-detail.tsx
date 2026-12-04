@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/shared/lib/api-client";
 import { THEME_LABELS, TYPE_LABELS, compact } from "@/shared/lib/format";
 import { Cover } from "@/shared/ui/cover";
+import { Tilt } from "@/shared/ui/tilt";
 import { Avatar, ButtonLink, Skeleton, SpeechIcon } from "@/shared/ui/primitives";
 import { KindMotif, UliSnake } from "@/shared/ui/uli";
 import { useWork } from "./api";
@@ -64,9 +65,11 @@ export function WorkDetailView() {
     <article>
       <header className="tone-earth plinth px-5 pb-20 pt-10 md:px-10 md:pb-24 md:pt-14">
         <div className="mx-auto grid max-w-[90rem] gap-10 md:grid-cols-12 md:items-end">
-          <div className="max-w-xs border-4 border-char md:col-span-4 md:max-w-none lg:col-span-3">
-            <Cover slug={work.slug} title={work.title} author={work.author?.name} theme={work.theme} coverUrl={work.coverUrl} />
-          </div>
+          <Tilt book max={16} className="max-w-xs md:col-span-4 md:max-w-none lg:col-span-3">
+            <div className="border-4 border-char">
+              <Cover slug={work.slug} title={work.title} author={work.author?.name} theme={work.theme} coverUrl={work.coverUrl} />
+            </div>
+          </Tilt>
 
           <div className="md:col-span-8 lg:col-span-8 lg:col-start-5">
             <h1 lang="ig" className="tale text-[clamp(2.75rem,6.5vw,5.75rem)] font-semibold leading-[0.98] tracking-[-0.01em]">

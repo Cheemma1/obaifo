@@ -9,6 +9,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from "react";
 import { errorMessage } from "@/lib/api";
 import { initials } from "@/lib/format";
@@ -39,6 +40,33 @@ const field =
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(field, props.className)} />;
+}
+
+export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={cn(field, "h-auto py-2 md:h-auto", props.className)} />;
+}
+
+/** A password box with an eye button that shows or hides what was typed. */
+export function PasswordInput({ className, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className={cn("relative", className)}>
+      <Input {...props} type={shown ? "text" : "password"} className="w-full pr-11" />
+      <button
+        type="button"
+        onClick={() => setShown((s) => !s)}
+        aria-label={shown ? "Hide password" : "Show password"}
+        aria-pressed={shown}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-char-soft transition-colors hover:text-char focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-char"
+      >
+        <svg viewBox="0 0 24 24" className="size-[1.1rem] shrink-0" fill="none" aria-hidden>
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+          {shown && <path d="M4 4l16 16" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />}
+        </svg>
+      </button>
+    </div>
+  );
 }
 
 export function Select({ children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {

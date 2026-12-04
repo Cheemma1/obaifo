@@ -5,6 +5,7 @@ import { useTaleOfTheDay } from "@/features/works/api";
 import { useI18n } from "@/i18n/provider";
 import { THEME_LABELS } from "@/shared/lib/format";
 import { Arrow, ButtonLink, Skeleton } from "@/shared/ui/primitives";
+import { Tilt } from "@/shared/ui/tilt";
 import { UliMural } from "@/shared/ui/uli";
 
 export function Hero() {
@@ -32,7 +33,8 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="tone-nzu w-full shrink-0 border-4 border-char p-6 lg:w-[24rem]">
+          <Tilt max={7} className="w-full shrink-0 lg:w-[24rem]">
+          <div className="tone-nzu border-4 border-char p-6 shadow-[10px_10px_0_0_var(--color-char)]">
             {isLoading ? (
               <div className="space-y-3">
                 <Skeleton className="h-9 w-3/4" />
@@ -68,6 +70,7 @@ export function Hero() {
               </ButtonLink>
             )}
           </div>
+          </Tilt>
         </div>
       </div>
     </section>

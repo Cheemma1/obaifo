@@ -20,9 +20,13 @@ enum WorkType {
   long
 }
 
+/// draft -> pending (author submits) -> published (an admin approves) or rejected (sent back with a note).
+/// Only an admin can move a tale to published, so every live tale has been checked to be in Igbo.
 enum WorkStatus {
   draft
+  pending
   published
+  rejected
 }
 
 /// Every work is an ifo (Igbo folktale); the theme says what kind of tale it is.
@@ -136,6 +140,11 @@ model Work {
   featured    Boolean     @default(false)
   /// When the tale was first published (null while it has only ever been a draft).
   publishedAt DateTime?
+  /// When the author last sent it for review.
+  submittedAt DateTime?
+  /// When an admin last approved or sent it back, and the note they left for the author.
+  reviewedAt  DateTime?
+  reviewNote  String?
   reads       Int         @default(0)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt

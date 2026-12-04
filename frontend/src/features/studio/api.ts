@@ -10,6 +10,10 @@ export interface DraftChapter {
 
 export interface StudioWork extends WorkSummary {
   chapters: Required<DraftChapter>[];
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  /** What the admin asked to change when sending the tale back. */
+  reviewNote: string | null;
 }
 
 export const studioKeys = {

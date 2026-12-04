@@ -63,10 +63,10 @@ export function DonateWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? w.closeAria : w.openAria}
-        className="flex min-h-11 items-center gap-2 border-2 border-nzu bg-char px-4 text-sm font-semibold text-nzu shadow-[0_8px_20px_-10px_rgb(26_20_16/0.6)] transition-colors hover:bg-ochre hover:text-char"
+        className="flex size-11 items-center justify-center gap-2 border-2 border-nzu bg-char text-sm md:size-auto md:min-h-11 md:px-4 font-semibold text-nzu shadow-[0_8px_20px_-10px_rgb(26_20_16/0.6)] transition-colors hover:bg-ochre hover:text-char"
       >
         {open ? <CloseIcon className="size-4" /> : <GiftIcon />}
-        <span>{open ? w.buttonClose : w.button}</span>
+        <span className="max-md:hidden">{open ? w.buttonClose : w.button}</span>
       </button>
     </div>
   );

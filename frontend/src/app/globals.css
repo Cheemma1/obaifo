@@ -26,6 +26,8 @@
 @layer base {
   :root {
     --ring: var(--color-char);
+    /* The colour of a painted block's raised edge, set per wall tone. */
+    --depth: var(--color-char);
   }
 
   html {
@@ -84,6 +86,7 @@
     --color-muted: #f3d9cb;
     --color-rule: rgb(239 238 233 / 0.32);
     --ring: var(--color-nzu);
+    --depth: var(--color-char);
   }
   .tone-earth ::selection {
     background: var(--color-char);
@@ -94,6 +97,7 @@
     --color-muted: #4a403a;
     --color-rule: rgb(26 20 16 / 0.18);
     --ring: var(--color-char);
+    --depth: var(--color-char);
   }
   .tone-char {
     background: var(--color-char);
@@ -101,6 +105,7 @@
     --color-muted: #bdb4a9;
     --color-rule: rgb(239 238 233 / 0.2);
     --ring: var(--color-nzu);
+    --depth: var(--color-earth);
   }
 
   /* The darker band painted along the foot of a compound wall. */
@@ -172,5 +177,80 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /*
+   * Depth. Painted blocks stand proud of the wall: a hard offset edge in the
+   * wall's depth colour, lifting toward the hand and pressing in when touched.
+   */
+  .raised {
+    box-shadow: 4px 4px 0 0 var(--depth);
+    transition:
+      transform 0.18s var(--ease-out),
+      box-shadow 0.18s var(--ease-out),
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out),
+      border-color 0.2s var(--ease-out);
+  }
+  .raised:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--depth);
+  }
+  .raised:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 0 var(--depth);
+    transition-duration: 0.06s;
+  }
+
+  /* Tilt: a board held in the hand (see shared/ui/tilt.tsx). */
+  .tilt-stage {
+    perspective: 900px;
+  }
+  .tilt {
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.6s var(--ease-out);
+    will-change: transform;
+  }
+  .tilt[data-tilting] {
+    transition-duration: 0.12s;
+  }
+  .tilt-glare {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.32), transparent 55%);
+    mix-blend-mode: soft-light;
+    transition: opacity 0.4s var(--ease-out);
+    transform: translateZ(1px);
+  }
+  .tilt[data-tilting] .tilt-glare {
+    opacity: 1;
+  }
+  .tilt .tilt-lift {
+    transform: translateZ(40px);
+  }
+  /* A cover held as a book: page block and board edge behind it. */
+  .tilt-book {
+    box-shadow:
+      3px 3px 0 0 #ece4cf,
+      6px 6px 0 0 #d9cfb6,
+      9px 9px 0 0 var(--color-char);
+  }
+  .tilt-book[data-tilting] {
+    box-shadow:
+      4px 5px 0 0 #ece4cf,
+      8px 10px 0 0 #d9cfb6,
+      12px 15px 0 0 var(--color-char),
+      18px 26px 30px -6px rgb(26 20 16 / 0.45);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .raised:hover,
+    .raised:active {
+      transform: none;
+    }
   }
 }

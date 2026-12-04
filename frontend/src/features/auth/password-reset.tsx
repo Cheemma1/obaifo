@@ -12,6 +12,7 @@ import {
   Input,
   Notice,
 } from "@/shared/ui/primitives";
+import { PasswordInput } from "@/shared/ui/password-input";
 import { useRequestPasswordReset, useResetPassword } from "./api";
 
 /** Step 1: ask for the email. The answer is the same whether or not an account exists. */
@@ -122,9 +123,8 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-8">
       <Field label={r.newPassword} hint={t.auth.register.passwordHint}>
-        <Input
+        <PasswordInput
           name="password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}
@@ -132,9 +132,8 @@ export function ResetPasswordForm() {
         />
       </Field>
       <Field label={r.confirm} error={mismatch ? r.mismatch : undefined}>
-        <Input
+        <PasswordInput
           name="confirm"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}

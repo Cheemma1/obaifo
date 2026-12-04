@@ -43,7 +43,7 @@ export default function OverviewPage() {
         <Stat label="Reading a tale now" value={num(data.live.reading)} hint="Have a chapter open" />
         <Stat label="Users" value={num(data.users.total)} hint={`+${num(data.users.new7d)} this week`} />
         <Stat label="Storytellers" value={num(data.users.authors)} hint={`${num(data.users.admins)} admins · ${num(data.users.suspended)} suspended`} />
-        <Stat label="Published tales" value={num(data.works.published)} hint={`${num(data.works.drafts)} drafts · ${num(data.works.chapters)} chapters`} />
+        <Stat label="Published tales" value={num(data.works.published)} hint={`${num(data.works.pending)} waiting for review · ${num(data.works.drafts)} drafts`} />
         <Stat label="Total reads" value={num(data.works.reads)} hint="Opens of a tale's first chapter" />
         <Stat label="Likes · Comments" value={`${num(data.engagement.likes)} · ${num(data.engagement.comments)}`} hint={`${num(data.engagement.comments7d)} comments this week`} />
         <Stat label="Donations" value={naira(data.donations.totalKobo)} hint={`${num(data.donations.count)} gifts · ${naira(data.donations.totalKobo30d)} in 30 days`} />

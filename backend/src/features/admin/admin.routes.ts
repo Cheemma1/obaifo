@@ -5,6 +5,7 @@ import {
   listDonationsSchema,
   listUsersSchema,
   listWorksSchema,
+  rejectWorkSchema,
   suspendSchema,
   updateUserSchema,
   updateWorkSchema,
@@ -60,6 +61,18 @@ adminRouter.delete("/users/:id", async (req, res) => {
 
 adminRouter.get("/works", async (req, res) => {
   res.json(await admin.listWorks(listWorksSchema.parse(req.query)));
+});
+
+adminRouter.get("/works/:id", async (req, res) => {
+  res.json(await admin.getWork(req.params.id));
+});
+
+adminRouter.post("/works/:id/approve", async (req, res) => {
+  res.json(await admin.approveWork(req.params.id));
+});
+
+adminRouter.post("/works/:id/reject", async (req, res) => {
+  res.json(await admin.rejectWork(req.params.id, rejectWorkSchema.parse(req.body ?? {})));
 });
 
 adminRouter.patch("/works/:id", async (req, res) => {

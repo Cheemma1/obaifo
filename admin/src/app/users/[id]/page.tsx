@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar, Badge, Button, Card, ConfirmButton, ErrorBox, Loading, Notice, Table, Td } from "@/components/ui";
 import { UliThread } from "@/components/uli";
+import { WorkStatusBadge } from "@/components/work-status";
 import { ago, date, dateTime, device, naira, num, SITE_URL } from "@/lib/format";
 import { useDeleteUser, useDeleteWork, useSession, useSignOutUser, useSuspendUser, useUnsuspendUser, useUpdateUser, useUser } from "@/lib/queries";
 
@@ -194,7 +195,7 @@ export default function UserPage() {
               <Td>
                 <span lang="ig" className="font-tale font-semibold">{w.title}</span>
               </Td>
-              <Td label="Status">{w.status === "published" ? <Badge tone="live">Published</Badge> : <Badge>Draft</Badge>}</Td>
+              <Td label="Status"><WorkStatusBadge status={w.status} /></Td>
               <Td label="Reads">{num(w.reads)}</Td>
               <Td label="Likes">{num(w.likes)}</Td>
               <Td label="Comments">{num(w.comments)}</Td>

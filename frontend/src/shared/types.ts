@@ -25,6 +25,8 @@ export interface AuthorRef {
   avatarHue: number;
 }
 
+export type WorkStatus = "draft" | "pending" | "published" | "rejected";
+
 export interface WorkSummary {
   id: string;
   slug: string;
@@ -34,7 +36,8 @@ export interface WorkSummary {
   theme: Theme;
   synopsis: string;
   coverUrl: string | null;
-  status: "draft" | "published";
+  /** draft → pending (sent for review) → published (an admin approved it) or rejected (sent back). */
+  status: WorkStatus;
   featured: boolean;
   reads: number;
   likes: number;
