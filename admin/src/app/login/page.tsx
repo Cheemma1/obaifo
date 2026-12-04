@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type SubmitEvent } from "react";
-import { Button, ErrorBox, Input } from "@/components/ui";
+import { Button, ErrorBox, Input, PasswordInput } from "@/components/ui";
 import { UliMark, UliSnake } from "@/components/uli";
 import { useLogin, useLogout, useSession } from "@/lib/queries";
 
@@ -52,7 +52,7 @@ export default function LoginPage() {
           </label>
           <label className="mt-4 block text-sm font-semibold">
             Password
-            <Input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5 w-full" />
+            <PasswordInput required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5 w-full" />
           </label>
           {login.error && (
             <div className="mt-4">

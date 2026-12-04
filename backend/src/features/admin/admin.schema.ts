@@ -24,15 +24,20 @@ export const suspendSchema = z.object({
 
 export const listWorksSchema = z.object({
   ...page,
-  status: z.enum(["draft", "published"]).optional(),
+  status: z.enum(["draft", "pending", "published", "rejected"]).optional(),
   theme: z.enum(THEMES).optional(),
   featured: z.enum(["true", "false"]).optional(),
   sort: z.enum(["new", "reads", "updated"]).default("new"),
 });
 
+/** Publishing goes through approve/reject; here an admin can only feature a tale or take it down to draft. */
 export const updateWorkSchema = z.object({
   featured: z.boolean().optional(),
-  status: z.enum(["draft", "published"]).optional(),
+  status: z.literal("draft").optional(),
+});
+
+export const rejectWorkSchema = z.object({
+  note: z.string().trim().min(1, "Tell the storyteller what to change").max(1000),
 });
 
 export const listCommentsSchema = z.object({ ...page });

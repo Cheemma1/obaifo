@@ -26,6 +26,9 @@ export interface PersonRef {
   avatarHue: number;
 }
 
+/** draft → pending (author sends it) → published (an admin approves) or rejected (sent back with a note). */
+export type WorkStatus = "draft" | "pending" | "published" | "rejected";
+
 export interface WorkSummary {
   id: string;
   slug: string;
@@ -34,7 +37,7 @@ export interface WorkSummary {
   theme: Theme;
   synopsis: string;
   coverUrl: string | null;
-  status: "draft" | "published";
+  status: WorkStatus;
   featured: boolean;
   reads: number;
   likes: number;
@@ -45,11 +48,20 @@ export interface WorkSummary {
   createdAt: string;
   updatedAt: string;
   author: PersonRef | null;
+  /** Sent by the admin tale endpoints only. */
+  submittedAt?: string | null;
+  reviewedAt?: string | null;
+  reviewNote?: string | null;
+}
+
+/** A tale with its full text, for reading before approving it. */
+export interface WorkReview extends WorkSummary {
+  chapters: { position: number; title: string; body: string; words: number }[];
 }
 
 export interface Overview {
   users: { total: number; authors: number; admins: number; suspended: number; new7d: number };
-  works: { published: number; drafts: number; chapters: number; reads: number };
+  works: { published: number; drafts: number; pending: number; chapters: number; reads: number };
   /** Days run on West Africa Time. Dated counts only go back to trackedSince; allTime is older. */
   reads: {
     today: number;

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ApiError } from "@/lib/api";
 import { num, SITE_URL } from "@/lib/format";
-import { useLive, useLogout, useSession } from "@/lib/queries";
+import { useLive, useLogout, useOverview, useSession } from "@/lib/queries";
 import { ReadingNow } from "./reading-now";
 import { Button, cn } from "./ui";
 import { UliMark, UliSnake } from "./uli";
@@ -85,6 +85,8 @@ function Gate({ children }: { children: ReactNode }) {
 }
 
 function Rail({ pathname, name, email, onSignOut }: { pathname: string; name: string; email: string; onSignOut: () => void }) {
+  // Tales waiting for an admin's approval, shown as a count beside "Tales".
+  const pending = useOverview().data?.works.pending ?? 0;
   return (
     <aside className="on-char sticky top-0 z-20 bg-char text-nzu md:h-dvh">
       <div className="flex h-full flex-col">
@@ -113,6 +115,11 @@ function Rail({ pathname, name, email, onSignOut }: { pathname: string; name: st
                 )}
               >
                 {item.label}
+                {item.href === "/tales" && pending > 0 && (
+                  <span className={cn("ml-2 inline-grid min-w-5 place-items-center px-1 text-[0.7rem] font-bold tabular-nums", active ? "bg-char text-nzu" : "bg-ochre text-char")} aria-label={`${pending} waiting for review`}>
+                    {pending}
+                  </span>
+                )}
               </Link>
             );
           })}

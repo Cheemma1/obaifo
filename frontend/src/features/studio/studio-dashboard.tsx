@@ -57,10 +57,20 @@ function Dashboard({ name }: { name: string }) {
                   <span
                     className={cn(
                       "justify-self-end px-2.5 py-1 text-sm font-bold md:justify-self-start",
-                      work.status === "published" ? "bg-char text-nzu" : "border-2 border-dashed border-char/60",
+                      work.status === "published" && "bg-char text-nzu",
+                      work.status === "pending" && "bg-ochre text-char",
+                      work.status === "rejected" && "border-2 border-earth text-earth-deep",
+                      work.status === "draft" && "border-2 border-dashed border-char/60",
                     )}
                   >
-                    {work.status === "published" ? d.publishedBadge : d.draftBadge}
+                    {
+                      {
+                        published: d.publishedBadge,
+                        pending: d.pendingBadge,
+                        rejected: d.rejectedBadge,
+                        draft: d.draftBadge,
+                      }[work.status]
+                    }
                   </span>
                   <span className="hidden text-sm text-muted md:block">{d.readsCount(compact(work.reads, intl))}</span>
                   <span className="hidden text-right font-semibold md:block">

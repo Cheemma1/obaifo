@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { Prisma } from "../../generated/prisma/client";
+import type { Prisma, WorkStatus } from "../../generated/prisma/client";
 import { prisma } from "../../shared/db/client";
 import { type CoverFile, deleteCover, saveCover } from "../../shared/storage/covers";
 import type { User } from "../../shared/types";
@@ -43,6 +43,16 @@ export function toSummary(work: SummaryRow) {
 }
 
 export type WorkSummary = ReturnType<typeof toSummary>;
+
+type ReviewFields = { submittedAt: Date | null; reviewedAt: Date | null; reviewNote: string | null };
+
+/** For the tale's author and admins only: where it stands in review. Never sent to the public. */
+export const toOwnerSummary = (work: SummaryRow & ReviewFields) => ({
+  ...toSummary(work),
+  submittedAt: work.submittedAt,
+  reviewedAt: work.reviewedAt,
+  reviewNote: work.reviewNote,
+});
 
 export async function listPublished(query: z.infer<typeof listWorksSchema>): Promise<WorkSummary[]> {
   const where: Prisma.WorkWhereInput = {
@@ -173,7 +183,7 @@ export async function listMine(author: User) {
     orderBy: { updatedAt: "desc" },
     include: summaryInclude,
   });
-  return rows.map(toSummary);
+  return rows.map(toOwnerSummary);
 }
 
 export async function getMine(id: string, author: User) {
@@ -184,10 +194,14 @@ export async function getMine(id: string, author: User) {
     orderBy: { position: "asc" },
     select: { id: true, title: true, body: true },
   });
-  return { ...toSummary(work), chapters };
+  return { ...toOwnerSummary(work), chapters };
 }
 
-/** Published tales must be told in Igbo. Drafts are left alone so writers can work freely. */
+/**
+ * Tales sent for review must look like Igbo: plainly English text is turned
+ * away at once, before it reaches an admin. Drafts are left alone so writers
+ * can work freely. An admin still reads every tale before it goes live.
+ */
 function assertIgbo(chapters: { body: string }[]) {
   if (!looksEnglish(chapters.map((c) => c.body).join("\n"))) return;
   throw new HttpError(422, "This tale looks like it is written in English. Ọbaifo only publishes ifo told in Igbo.", "NOT_IGBO");
@@ -206,8 +220,9 @@ export async function create(author: User, input: z.infer<typeof createWorkSchem
         theme: input.theme,
         synopsis: input.synopsis,
         coverUrl,
-        status: input.publish ? "published" : "draft",
-        publishedAt: input.publish ? new Date() : null,
+        // Authors never publish directly: "publish" sends the tale to an admin for review.
+        status: input.publish ? "pending" : "draft",
+        submittedAt: input.publish ? new Date() : null,
         chapters: { create: chapterRows(input.chapters) },
       },
     });
@@ -229,11 +244,14 @@ export async function update(id: string, author: User, input: z.infer<typeof upd
   if (input.type !== undefined) data.type = input.type;
   if (input.theme !== undefined) data.theme = input.theme;
   if (input.synopsis !== undefined) data.synopsis = input.synopsis;
-  if (input.publish !== undefined) data.status = input.publish ? "published" : "draft";
-  if (input.publish && !work.publishedAt) data.publishedAt = new Date();
 
-  const status = input.publish === undefined ? work.status : input.publish ? "published" : "draft";
-  if (status === "published") {
+  const status = await nextStatus(work, input, !!cover);
+  if (status !== work.status) data.status = status;
+  if (status === "pending" && work.status !== "pending") {
+    data.submittedAt = new Date();
+    data.reviewNote = null;
+  }
+  if (status === "pending") {
     const chapters =
       input.chapters ?? (await prisma.chapter.findMany({ where: { workId: id }, select: { body: true } }));
     assertIgbo(chapters);
@@ -254,6 +272,48 @@ export async function update(id: string, author: User, input: z.infer<typeof upd
   // Only drop the old cover once the new one is saved against the work.
   if (cover || input.removeCover) await deleteCover(work.coverUrl);
   return getMine(id, author);
+}
+
+/**
+ * Where an author's save leaves the tale. Only an admin can make it published.
+ * - publish=false: back to draft (withdraws a submission, or unpublishes).
+ * - publish=true on a draft or a tale sent back: goes to review.
+ * - Any save of a published tale that changes what readers see (title,
+ *   synopsis, chapter text or cover) takes it offline and back to review, so
+ *   an approved tale can't be swapped for English afterwards. Changing only
+ *   the kind or length keeps it live.
+ */
+async function nextStatus(
+  work: { id: string; status: WorkStatus; title: string; synopsis: string },
+  input: z.infer<typeof updateWorkSchema>,
+  newCover: boolean,
+): Promise<WorkStatus> {
+  if (input.publish === false) return "draft";
+  if (work.status === "published") {
+    return (await changesReaderText(work, input, newCover)) ? "pending" : "published";
+  }
+  if (input.publish) return "pending";
+  return work.status;
+}
+
+async function changesReaderText(
+  work: { id: string; title: string; synopsis: string },
+  input: z.infer<typeof updateWorkSchema>,
+  newCover: boolean,
+) {
+  if (newCover) return true;
+  if (input.title !== undefined && input.title !== work.title) return true;
+  if (input.synopsis !== undefined && input.synopsis !== work.synopsis) return true;
+  if (!input.chapters) return false;
+  const current = await prisma.chapter.findMany({
+    where: { workId: work.id },
+    orderBy: { position: "asc" },
+    select: { title: true, body: true },
+  });
+  return (
+    current.length !== input.chapters.length ||
+    current.some((c, i) => c.title !== input.chapters![i]!.title || c.body !== input.chapters![i]!.body)
+  );
 }
 
 /** Chapters, likes, comments and reading progress are removed by the database cascade. */

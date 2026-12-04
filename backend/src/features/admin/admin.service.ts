@@ -5,12 +5,13 @@ import { deleteCover } from "../../shared/storage/covers";
 import type { User } from "../../shared/types";
 import { badRequest, notFound } from "../../shared/utils/http-error";
 import { ONLINE_WINDOW_MS } from "../presence/presence.routes";
-import { summaryInclude, toSummary } from "../works/works.service";
+import { summaryInclude, toOwnerSummary, toSummary } from "../works/works.service";
 import type {
   listCommentsSchema,
   listDonationsSchema,
   listUsersSchema,
   listWorksSchema,
+  rejectWorkSchema,
   suspendSchema,
   updateUserSchema,
   updateWorkSchema,
@@ -66,6 +67,7 @@ export async function overview() {
     newUsers7,
     published,
     drafts,
+    pending,
     chapters,
     reads,
     likes,
@@ -91,6 +93,7 @@ export async function overview() {
     prisma.user.count({ where: { createdAt: { gte: since7 } } }),
     prisma.work.count({ where: { status: "published" } }),
     prisma.work.count({ where: { status: "draft" } }),
+    prisma.work.count({ where: { status: "pending" } }),
     prisma.chapter.count(),
     prisma.work.aggregate({ _sum: { reads: true } }),
     prisma.like.count(),
@@ -123,7 +126,7 @@ export async function overview() {
 
   return {
     users: { total: users, authors, admins, suspended, new7d: newUsers7 },
-    works: { published, drafts, chapters, reads: reads._sum.reads ?? 0 },
+    works: { published, drafts, pending, chapters, reads: reads._sum.reads ?? 0 },
     reads: {
       today: readsToday,
       month: readsMonth,
@@ -329,15 +332,55 @@ export async function listWorks(q: z.infer<typeof listWorksSchema>) {
     prisma.work.count({ where }),
     prisma.work.findMany({ where, orderBy, include: summaryInclude, ...paging(q) }),
   ]);
-  return { total, page: q.page, pageSize: q.pageSize, items: rows.map(toSummary) };
+  return { total, page: q.page, pageSize: q.pageSize, items: rows.map(toOwnerSummary) };
+}
+
+/** The whole tale, chapter text included, so an admin can read it before approving. */
+export async function getWork(id: string) {
+  const work = await prisma.work.findUnique({ where: { id }, include: summaryInclude });
+  if (!work) throw notFound("Tale not found");
+  const chapters = await prisma.chapter.findMany({
+    where: { workId: id },
+    orderBy: { position: "asc" },
+    select: { position: true, title: true, body: true, words: true },
+  });
+  return { ...toOwnerSummary(work), chapters };
 }
 
 export async function updateWork(id: string, input: z.infer<typeof updateWorkSchema>) {
-  const current = await prisma.work.findUnique({ where: { id }, select: { publishedAt: true } });
+  const current = await prisma.work.findUnique({ where: { id }, select: { id: true } });
   if (!current) throw notFound("Tale not found");
-  const publishedAt = input.status === "published" && !current.publishedAt ? new Date() : undefined;
-  const work = await prisma.work.update({ where: { id }, data: { ...input, publishedAt }, include: summaryInclude });
-  return toSummary(work);
+  // A tale taken down to draft can't stay featured on the home page.
+  const data = input.status === "draft" ? { ...input, featured: false } : input;
+  const work = await prisma.work.update({ where: { id }, data, include: summaryInclude });
+  return toOwnerSummary(work);
+}
+
+/** Puts a tale that is waiting for review live. */
+export async function approveWork(id: string) {
+  const current = await prisma.work.findUnique({ where: { id }, select: { status: true, publishedAt: true } });
+  if (!current) throw notFound("Tale not found");
+  if (current.status !== "pending") throw badRequest("Only a tale waiting for review can be approved");
+  const now = new Date();
+  const work = await prisma.work.update({
+    where: { id },
+    data: { status: "published", publishedAt: current.publishedAt ?? now, reviewedAt: now, reviewNote: null },
+    include: summaryInclude,
+  });
+  return toOwnerSummary(work);
+}
+
+/** Sends a tale back to its author with a note saying what to change. */
+export async function rejectWork(id: string, input: z.infer<typeof rejectWorkSchema>) {
+  const current = await prisma.work.findUnique({ where: { id }, select: { status: true } });
+  if (!current) throw notFound("Tale not found");
+  if (current.status !== "pending") throw badRequest("Only a tale waiting for review can be sent back");
+  const work = await prisma.work.update({
+    where: { id },
+    data: { status: "rejected", featured: false, reviewedAt: new Date(), reviewNote: input.note },
+    include: summaryInclude,
+  });
+  return toOwnerSummary(work);
 }
 
 /** Chapters, likes, comments and reading progress are removed by the database cascade. */

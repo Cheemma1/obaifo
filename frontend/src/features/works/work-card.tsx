@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/provider";
 import { THEME_LABELS, TYPE_LABELS } from "@/shared/lib/format";
 import { Cover } from "@/shared/ui/cover";
 import { HeartIcon, SpeechIcon } from "@/shared/ui/primitives";
+import { Tilt } from "@/shared/ui/tilt";
 import type { WorkSummary } from "@/shared/types";
 
 export function WorkCard({ work, footer }: { work: WorkSummary; footer?: React.ReactNode }) {
@@ -12,9 +13,11 @@ export function WorkCard({ work, footer }: { work: WorkSummary; footer?: React.R
   return (
     <article className="group">
       <Link href={`/stories/${work.slug}`} className="block">
-        <div className="border-4 border-char transition-transform duration-200 ease-[var(--ease-out)] group-hover:-translate-y-1">
-          <Cover slug={work.slug} title={work.title} author={work.author?.name} theme={work.theme} coverUrl={work.coverUrl} />
-        </div>
+        <Tilt book>
+          <div className="border-4 border-char">
+            <Cover slug={work.slug} title={work.title} author={work.author?.name} theme={work.theme} coverUrl={work.coverUrl} />
+          </div>
+        </Tilt>
         <h3 lang="ig" className="tale mt-4 text-xl font-semibold leading-tight group-hover:text-earth md:text-2xl">
           {work.title}
         </h3>

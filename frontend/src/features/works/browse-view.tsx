@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/i18n/provider";
 import Link from "@/i18n/link";
 import { THEME_LABELS, TYPE_LABELS } from "@/shared/lib/format";
@@ -11,10 +11,26 @@ import { HeartIcon, Skeleton, SpeechIcon } from "@/shared/ui/primitives";
 import { KindMotif } from "@/shared/ui/uli";
 import { THEMES, type Theme, type WorkType } from "@/shared/types";
 import { useWorks } from "./api";
+import { ForestWalk } from "./forest/forest-walk";
 import { WorkCard } from "./work-card";
 
 const chip =
   "inline-flex min-h-10 shrink-0 items-center gap-2 border-2 px-3.5 text-sm font-semibold transition-colors";
+
+/** The forest needs WebGL and a visitor who is happy with motion; otherwise the list is the default. */
+let forestCapable: boolean | undefined;
+function detectForest() {
+  if (forestCapable === undefined) {
+    let gl = false;
+    try {
+      const c = document.createElement("canvas");
+      gl = !!(c.getContext("webgl2") ?? c.getContext("webgl"));
+    } catch {}
+    forestCapable = gl && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+  return forestCapable;
+}
+const noSubscribe = () => () => {};
 
 /** Filters live in the URL so results are shareable and survive back/forward. */
 export function BrowseView() {
@@ -34,6 +50,14 @@ export function BrowseView() {
   const sort = params.get("sort") === "popular" ? "popular" : "new";
   const q = params.get("q") ?? "";
   const [search, setSearch] = useState(q);
+  // null on the server and first paint, so nothing heavy renders before we know.
+  const capable = useSyncExternalStore(noSubscribe, detectForest, () => null);
+  const viewParam = params.get("view");
+  const view = viewParam === "list" || viewParam === "forest" ? viewParam : capable === null ? null : capable ? "forest" : "list";
+  const views = [
+    { value: "forest", label: b.viewForest },
+    { value: "list", label: b.viewList },
+  ] as const;
 
   const setParam = (key: string, value?: string) => {
     const next = new URLSearchParams(params.toString());
@@ -53,8 +77,8 @@ export function BrowseView() {
   const { data: works, isLoading, isFetching } = useWorks({ type, theme, sort, q: q || undefined, limit: 60 });
 
   return (
-    <div className="tone-nzu px-5 pb-28 md:px-10">
-      <div className="mx-auto max-w-[90rem]">
+    <div className="tone-nzu">
+      <div className="mx-auto max-w-[90rem] px-5 md:px-10">
         <div className="border-b-4 border-char py-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <label className="flex w-full max-w-2xl items-center gap-3 border-2 border-char bg-nzu px-4 focus-within:bg-white/60">
@@ -101,6 +125,19 @@ export function BrowseView() {
                   <option value="popular">{b.popular}</option>
                 </select>
               </label>
+              <div className="flex w-full border-2 border-char sm:w-auto" role="group" aria-label={b.view}>
+                {views.map((v) => (
+                  <button
+                    key={v.value}
+                    type="button"
+                    aria-pressed={view === v.value}
+                    onClick={() => setParam("view", v.value)}
+                    className={cn("min-h-11 flex-1 px-4 py-1 text-sm font-semibold transition-colors sm:flex-none", view === v.value ? "bg-char text-nzu" : "hover:bg-nzu-deep")}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -128,11 +165,16 @@ export function BrowseView() {
           </div>
         </div>
 
-        <p className="mt-8 text-sm font-semibold text-muted" role="status">
+        <p className={cn("text-sm font-semibold text-muted", view === "forest" ? "py-6" : "mt-8")} role="status">
           {works ? b.results(works.length) : t.common.loading}
         </p>
+      </div>
 
-        {isLoading ? (
+      {view === "forest" && works && works.length > 0 ? (
+        <ForestWalk works={works} />
+      ) : (
+      <div className="mx-auto max-w-[90rem] px-5 pb-28 md:px-10">
+        {isLoading || view === null ? (
           <div className="mt-6 grid gap-10 lg:grid-cols-12">
             <Skeleton className="aspect-[3/4] lg:col-span-3" />
             <Skeleton className="h-96 lg:col-span-9" />
@@ -187,6 +229,7 @@ export function BrowseView() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

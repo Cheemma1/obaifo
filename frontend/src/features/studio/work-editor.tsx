@@ -80,7 +80,9 @@ function Editor({ id }: { id: string | null }) {
     });
 
   const totalWords = draft.chapters.reduce((n, c) => n + words(c.body), 0);
-  const isPublished = existing?.status === "published";
+  const status = existing?.status ?? "draft";
+  const isPublished = status === "published";
+  const isPending = status === "pending";
 
   const submit = (publish: boolean) => {
     // A short tale is one continuous text; its single chapter carries the title.
@@ -101,7 +103,15 @@ function Editor({ id }: { id: string | null }) {
         onSuccess: (work) => {
           setCover(null);
           setRemoveCover(false);
-          setSaved(publish ? ed.savedPublished : ed.savedDraft);
+          setSaved(
+            work.status === "published"
+              ? ed.savedLive
+              : work.status === "pending"
+                ? isPublished
+                  ? ed.savedBackToReview
+                  : ed.savedSubmitted
+                : ed.savedDraft,
+          );
           if (!id) router.replace(`/studio/${work.id}`);
         },
       },
@@ -295,13 +305,25 @@ function Editor({ id }: { id: string | null }) {
 
           {save.isError && <Notice tone="error">{errorText(save.error)}</Notice>}
           {saved && !save.isError && <Notice tone="success">{saved}</Notice>}
+          {!saved && isPending && <Notice>{ed.pendingNotice}</Notice>}
+          {!saved && status === "rejected" && (
+            <Notice tone="error">
+              {ed.rejectedNotice}
+              {existing?.reviewNote && (
+                <span className="mt-2 block whitespace-pre-line font-normal">
+                  <span className="font-semibold">{ed.reviewNote}</span> {existing.reviewNote}
+                </span>
+              )}
+            </Notice>
+          )}
+          {isPublished && <p className="text-sm text-muted">{ed.publishedHint}</p>}
 
           <div className="grid gap-3">
             <Button type="submit" arrow disabled={save.isPending}>
-              {save.isPending ? ed.saving : isPublished ? ed.update : ed.publish}
+              {save.isPending ? ed.saving : isPublished ? ed.update : isPending ? ed.updatePending : ed.publish}
             </Button>
             <Button type="button" variant="outline" disabled={save.isPending} onClick={() => submit(false)}>
-              {isPublished ? ed.unpublish : ed.draft}
+              {isPublished ? ed.unpublish : isPending ? ed.withdraw : ed.draft}
             </Button>
             {isPublished && existing && (
               <Link href={`/stories/${existing.slug}`} className="link text-center font-semibold">

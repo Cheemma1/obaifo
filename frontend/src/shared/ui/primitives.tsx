@@ -14,13 +14,13 @@ import { UliSnake } from "./uli";
 type Variant = "solid" | "light" | "outline";
 
 const variants: Record<Variant, string> = {
-  solid: "bg-char text-nzu hover:bg-ochre hover:text-char",
+  solid: "bg-char text-nzu hover:bg-ochre hover:text-char [--depth:var(--color-ochre)] hover:[--depth:var(--color-char)]",
   light: "bg-nzu text-char hover:bg-ochre",
   outline: "border-2 border-current hover:bg-ochre hover:border-ochre hover:text-char",
 };
 
 const base =
-  "group inline-flex min-h-12 items-center justify-center gap-3 px-6 py-3 text-[0.95rem] font-semibold transition-colors duration-200 ease-[var(--ease-out)] disabled:pointer-events-none disabled:opacity-45";
+  "raised group inline-flex min-h-12 items-center justify-center gap-3 px-6 py-3 text-[0.95rem] font-semibold disabled:pointer-events-none disabled:opacity-45";
 
 export function Arrow({ className }: { className?: string }) {
   return (

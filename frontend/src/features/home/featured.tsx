@@ -7,6 +7,7 @@ import { THEME_LABELS, TYPE_LABELS } from "@/shared/lib/format";
 import { Rich } from "@/shared/ui/rich";
 import { Cover } from "@/shared/ui/cover";
 import { ButtonLink, Skeleton } from "@/shared/ui/primitives";
+import { Tilt } from "@/shared/ui/tilt";
 
 /** One featured tale shown large, the rest of the featured set as a list beside it. */
 export function Featured() {
@@ -35,8 +36,12 @@ export function Featured() {
         ) : (
           <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-10">
             <article className="grid gap-8 sm:grid-cols-[minmax(0,15rem)_1fr] lg:col-span-7 lg:grid-cols-[minmax(0,17rem)_1fr]">
-              <Link href={`/stories/${lead.slug}`} className="block self-start border-4 border-char" tabIndex={-1} aria-hidden>
-                <Cover slug={lead.slug} title={lead.title} author={lead.author?.name} theme={lead.theme} coverUrl={lead.coverUrl} />
+              <Link href={`/stories/${lead.slug}`} className="block self-start" tabIndex={-1} aria-hidden>
+                <Tilt book>
+                  <div className="border-4 border-char">
+                    <Cover slug={lead.slug} title={lead.title} author={lead.author?.name} theme={lead.theme} coverUrl={lead.coverUrl} />
+                  </div>
+                </Tilt>
               </Link>
               <div className="flex flex-col">
                 <h3 lang="ig" className="tale text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.05]">

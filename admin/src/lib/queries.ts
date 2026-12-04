@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, qs } from "./api";
-import type { CommentRow, Donation, Insights, Live, Overview, Page, SessionUser, UserDetail, UserRow, WorkSummary } from "./types";
+import type { CommentRow, Donation, Insights, Live, Overview, Page, SessionUser, UserDetail, UserRow, WorkReview, WorkSummary } from "./types";
 
 /** Live numbers refresh on their own while the page is open. */
 const LIVE_MS = 15_000;
@@ -115,8 +115,20 @@ export const useSignOutUser = () =>
 
 export const useDeleteUser = () => useAction((id: string) => api<void>(`/admin/users/${id}`, { method: "DELETE" }));
 
+export const useWork = (id: string) =>
+  useQuery({ queryKey: ["work", id], queryFn: () => api<WorkReview>(`/admin/works/${id}`) });
+
+export const useApproveWork = () =>
+  useAction((id: string) => api<WorkSummary>(`/admin/works/${id}/approve`, { method: "POST", body: {} }));
+
+export const useRejectWork = () =>
+  useAction((v: { id: string; note: string }) =>
+    api<WorkSummary>(`/admin/works/${v.id}/reject`, { method: "POST", body: { note: v.note } }),
+  );
+
+/** Feature a tale, or take it down to draft. Publishing goes through approve. */
 export const useUpdateWork = () =>
-  useAction((v: { id: string; featured?: boolean; status?: "draft" | "published" }) => {
+  useAction((v: { id: string; featured?: boolean; status?: "draft" }) => {
     const { id, ...body } = v;
     return api<WorkSummary>(`/admin/works/${id}`, { method: "PATCH", body });
   });
